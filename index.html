@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ئەنجامی تاقیکردنەوە - م. ڕزگار سعید</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #1a237e;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .info-text {
+            color: #5c6bc0;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .teacher-name {
+            color: #3949ab;
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: #3949ab;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3949ab;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #283593;
+        }
+
+        #resultArea {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3949ab;
+            color: white;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>فیزیای وەرزی دووەم</h2>
+    <div class="info-text">پۆلی 12</div>
+    <div class="teacher-name">م. ڕزگار سعید</div>
+
+    <div class="search-box">
+        <input type="number" id="serialInput" placeholder="کۆدی سیڕیاڵ لێرە بنووسە..." onkeypress="if(event.key === 'Enter') searchResult()">
+        <button onclick="searchResult()">بینینی ئەنجام</button>
+    </div>
+
+    <div id="resultArea">
+        <div class="student-name" id="displayName"></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>نمرەی ١٠</th>
+                    <th>نمرەی ٢٠</th>
+                    <th>نمرەی ١٠</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="score_pos1"></td>
+                    <td id="score_pos2"></td>
+                    <td id="score_pos3"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div id="errorMsg" class="error" style="display: none;">ببوورە، ئەم سیڕیاڵە بوونی نییە!</div>
+</div>
+
+<script>
+    const studentsData = {
+        "2290772": { name: "ئەوین ساڵح محەمەد ئەحمەد", m1: 8, m2: 11, m3: 6 },
+        "1742445": { name: "تارینا محسین حەسەن سادق", m1: 8, m2: 9, m3: 6 },
+        "2133436": { name: "دییە محەمەد حەسەن حەمەعەلی", m1: 9, m2: 17, m3: 8 },
+        "356545": { name: "دییە وەلی محەمەدسەعید مەحمود", m1: 8, m2: 11, m3: 7 },
+        "392679": { name: "دییە جوامێر محەمەد ئەحمەد", m1: 10, m2: 19, m3: 9 },
+        "2034144": { name: "دەریا سەباح حوسێن فەتاح", m1: 9, m2: 8, m3: 7 },
+        "2540814": { name: "ڕەیان شاكر ئەبوبەكر مەلاحوسێن", m1: 9, m2: 13, m3: 8 },
+        "2290344": { name: "ژینۆ سۆران تاهیر محەمەد", m1: 8, m2: 13, m3: 7 },
+        "879041": { name: "سایە هادی مەحمود عەلی", m1: 9, m2: 16, m3: 7 },
+        "503705": { name: "سناء ساڵح ئەحمەد محەمەد", m1: 9, m2: 15, m3: 9 },
+        "334749": { name: "سۆلین ئیسماعیل محەمەد حوسێن", m1: 9, m2: 11, m3: 6 },
+        "2538563": { name: "شازیار ئەحمەد عەبدوڵڵا مەعروف", m1: 9, m2: 12, m3: 7 },
+        "1742413": { name: "فینك ئەحمەد ڕەحیم ئەحمەد", m1: 9, m2: 14, m3: 8 },
+        "543296": { name: "لاوێن جەمال حەمە ساڵح عەبدولقادر", m1: 10, m2: 19, m3: 8 },
+        "2133509": { name: "لیا ئاكۆ فارس محەمەد", m1: 9, m2: 10, m3: 6 },
+        "333952": { name: "هێڤی سەرهەد محەمەد ئەمین محەمەد", m1: 9, m2: 13, m3: 7 },
+        "2290735": { name: "هەنا عومەر ساڵح محەمەد", m1: 9, m2: 8, m3: 6 },
+        "1742654": { name: "ڕاز نەوشیروان فایق حەمە", m1: 9, m2: 13, m3: 7 },
+        "502789": { name: "ڕاز ئەمیر حەسەن تاهیر", m1: 8, m2: 13, m3: 7 },
+        "718978": { name: "ڕەیان بەرزان محەمەد عەلی", m1: 8, m2: 9, m3: 7 },
+        "2133417": { name: "ڤینۆس عەلی ئەحمەد نادر", m1: 9, m2: 13, m3: 6 },
+        "2540878": { name: "ڤینۆس سامان حەمە عەبدوڵڵا", m1: 10, m2: 20, m3: 9 },
+        "1736596": { name: "ئاسان ئەكبەر ئەحسەن فەتاح", m1: 9, m2: 17, m3: 7 },
+        "2133349": { name: "ئاسیا فایق محەمەد كەریم", m1: 10, m2: 7, m3: 6 },
+        "718435": { name: "ئانیا ئەنوەر محەمەد ساڵح", m1: 9, m2: 10, m3: 6 },
+        "879129": { name: "ئەژین محەمەد ئەمین عەبدولقادر", m1: 8, m2: 9, m3: 6 },
+        "879643": { name: "ئەوین ئەیار عەبدولقادر محەمەد", m1: 9, m2: 12, m3: 7 },
+        "910515": { name: "ئەسرین عەمران حەسەن نەمام", m1: 9, m2: 12, m3: 7 },
+        "292329": { name: "بارین ئاكۆ قادر حەمە", m1: 9, m2: 12, m3: 7 },
+        "910941": { name: "بانوو سالار حەمەئەمین حەمە", m1: 8, m2: 11, m3: 6 },
+        "1749753": { name: "دونیا ئومێد حەمەساڵح عەزیز", m1: 9, m2: 9, m3: 8 },
+        "2556481": { name: "دییە عەلی نادر ئەحمەد", m1: 9, m2: 13, m3: 8 },
+        "2290796": { name: "ساریا سیروان عەبدولكەریم ئەحمەد", m1: 8, m2: 17, m3: 8 },
+        "2133250": { name: "سارینا سدیق محەمەد سەعید", m1: 9, m2: 14, m3: 6 },
+        "1722196": { name: "سایە ئەحمەد فەتاح سۆفی", m1: 8, m2: 16, m3: 8 },
+        "1742756": { name: "سەنا فایق محەمەد كەریم", m1: 9, m2: 7, m3: 8 },
+        "392778": { name: "قەشەنگ مەولود عەلی پیروەیس", m1: 8, m2: 11, m3: 6 },
+        "556462": { name: "لڤین وریا حارس محەمەد", m1: 10, m2: 18, m3: 10 },
+        "840134": { name: "لیدا دیار محەمەد حوسێن", m1: 10, m2: 19, m3: 10 },
+        "572675": { name: "لینا ڕێبوار عەبدولقادر فەقێ محەمەد", m1: 10, m2: 15, m3: 8 },
+        "2290803": { name: "نیگا كامل مەجید ئەحمەد", m1: 10, m2: 13, m3: 8 },
+        "2290836": { name: "هەستی سەڵاح قادر مەحمود", m1: 9, m2: 15, m3: 8 },
+        "2540918": { name: "هونیا ئەبوبەكر حەمە غەریب محی الدین", m1: 9, m2: 13, m3: 7 },
+        "393340": { name: "هەستی ئیبراهیم محەمەد مستەفا", m1: 7, m2: 7, m3: 6 },
+        "2133365": { name: "هەستی ئازاد محەمەد عەبدولقادر", m1: 9, m2: 14, m3: 9 },
+        "2556620": { name: "ڤینۆس سەركەوت مەحمود عەلی", m1: 8, m2: 16, m3: 7 },
+        "840253": { name: "كانی محەمەد ئەحمەد ئەمین", m1: 8, m2: 8, m3: 9 },
+        "503515": { name: "ئاڤێستان فەریق عەلی ساڵح", m1: 8, m2: 7, m3: 6 },
+        "2290907": { name: "ئایە فایق تۆفیق مەستەفا", m1: 8, m2: 9, m3: 7 },
+        "1749730": { name: "ئەوین ئیبراهیم محەمەد ساڵح", m1: 8, m2: 12, m3: 6 },
+        "555666": { name: "ئەوین نوری مەعروف محەمەد", m1: 9, m2: 13, m3: 8 },
+        "879079": { name: "پەیڤین فەرهاد ئەحمەد مەحمود", m1: 9, m2: 14, m3: 7 },
+        "2540756": { name: "دەلیا ئیسماعیل حەمەباقی حەمە مەحمود", m1: 9, m2: 13, m3: 8 },
+        "1713405": { name: "دییە ئەحمەد حەسەن قادر", m1: 9, m2: 7, m3: 6 },
+        "2291205": { name: "سانیا ئومێد ئەبوبەكر وەستا ئەحمەد", m1: 7, m2: 7, m3: 6 },
+        "718522": { name: "سایە كاروان ئەحمەد قادر", m1: 10, m2: 19, m3: 8 },
+        "817599": { name: "سەنا ئومێد غالی عەلی", m1: 10, m2: 15, m3: 7 },
+        "840180": { name: "لاڤێن محەمەد فایق تۆفیق", m1: 10, m2: 13, m3: 7 },
+        "2556655": { name: "لەرین گۆران ئەحمەد عەبدوڵڵا", m1: 8, m2: 17, m3: 8 },
+        "282425": { name: "لەنیا ئەدیب عەلی كەریم", m1: 10, m2: 11, m3: 7 },
+        "543321": { name: "لەنیا دانا جەلال ئەحمەد", m1: 8, m2: 18, m3: 7 },
+        "879016": { name: "مارڤا محەمەد حەسەن ئەحمەد", m1: 8, m2: 7, m3: 6 },
+        "2291130": { name: "نازكامل ساڵح ئەحمەد", m1: 8, m2: 17, m3: 7 },
+        "538746": { name: "نڤار تاهیر قادر حەسەن", m1: 10, m2: 17, m3: 8 },
+        "282066": { name: "هاڵە هەورامان محەمەد ئەحمەد", m1: 9, m2: 16, m3: 7 },
+        "572621": { name: "ڤێنا محەمەد عەلی مەحمود", m1: 10, m2: 18, m3: 9 }
+    };
+
+    function searchResult() {
+        const serial = document.getElementById('serialInput').value.trim();
+        const resultArea = document.getElementById('resultArea');
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (studentsData[serial]) {
+            errorMsg.style.display = 'none';
+            resultArea.style.display = 'block';
+            
+            document.getElementById('displayName').innerText = studentsData[serial].name;
+            // لێرەدا شوێنی m1 و m3 دەگۆڕدرێن (عەکس دەکرێنەوە)
+            document.getElementById('score_pos1').innerText = studentsData[serial].m3;
+            document.getElementById('score_pos2').innerText = studentsData[serial].m2;
+            document.getElementById('score_pos3').innerText = studentsData[serial].m1;
+        } else {
+            resultArea.style.display = 'none';
+            errorMsg.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
